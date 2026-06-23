@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Missão UML - Sistema da Biblioteca</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #111827, #1e3a8a, #0f766e);
+      min-height: 100vh;
+      color: #111827;
+      padding: 20px;
+    }
+    .container {
+      max-width: 980px;
+      margin: auto;
+      background: #f8fafc;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0,0,0,.35);
+    }
+    header {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: white;
+      padding: 28px;
+      text-align: center;
+    }
+    header h1 { margin: 0; font-size: 34px; }
+    header p { margin: 10px 0 0; font-size: 17px; opacity: .95; }
+    main { padding: 24px; }
+    .card {
+      background: white;
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 18px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 8px 22px rgba(15,23,42,.08);
+    }
+    .hidden { display: none; }
+    h2 { margin-top: 0; color: #1e3a8a; }
+    h3 { color: #334155; }
+    label { display: block; font-weight: bold; margin: 12px 0 5px; }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 16px;
+    }
+    .btn {
+      border: none;
+      border-radius: 14px;
+      background: #2563eb;
+      color: white;
+      padding: 13px 18px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 14px;
+      transition: .2s;
+    }
+    .btn:hover { transform: translateY(-1px); background: #1d4ed8; }
+    .btn.secondary { background: #475569; }
+    .btn.success { background: #059669; }
+    .btn.danger { background: #dc2626; }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .option {
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      font-weight: bold;
+      text-align: center;
+      user-select: none;
+    }
+    .option.selected {
+      border-color: #2563eb;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .option.correct { border-color: #059669; background: #d1fae5; color: #065f46; }
+    .option.wrong { border-color: #dc2626; background: #fee2e2; color: #991b1b; }
+    .feedback {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: bold;
+      display: none;
+    }
+    .feedback.ok { display: block; background: #d1fae5; color: #065f46; }
+    .feedback.bad { display: block; background: #fee2e2; color: #991b1b; }
+    .scorebar {
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      height: 18px;
+      margin: 16px 0;
+    }
+    .scorefill {
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #2563eb);
+      width: 0%;
+      transition: .4s;
+    }
+    .flow {
+      text-align: center;
+      font-size: 22px;
+      line-height: 1.7;
+      background: #eff6ff;
+      border-radius: 18px;
+      padding: 18px;
+      margin-top: 16px;
+      font-weight: bold;
+    }
+    .final {
+      text-align: center;
+      background: linear-gradient(135deg, #ecfeff, #eef2ff);
+      border: 2px solid #60a5fa;
+    }
+    .code {
+      font-size: 28px;
+      letter-spacing: 2px;
+      background: #111827;
+      color: #facc15;
+      display: inline-block;
+      padding: 12px 18px;
+      border-radius: 12px;
+      margin: 12px 0;
+      font-weight: bold;
+    }
+    .alert {
+      background: #fff7ed;
+      color: #9a3412;
+      border: 1px solid #fed7aa;
+      padding: 14px;
+      border-radius: 14px;
+      font-weight: bold;
+    }
+    .small { color: #475569; font-size: 14px; }
+    .question-count { font-weight: bold; color: #7c3aed; }
+    @media print {
+      body { background: white; padding: 0; }
+      .container { box-shadow: none; }
+      .btn, .no-print { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🧠 Missão UML</h1>
+      <p>Sistema da Biblioteca Digital — atividade interativa de Análise e Método para Sistemas</p>
+    </header>
+
+    <main>
+      <section id="bloqueio" class="card hidden">
+        <h2>Atividade já concluída neste navegador</h2>
+        <p class="alert">Uma conclusão anterior foi registrada. Para preservar a entrega, esta atividade fica bloqueada neste dispositivo/navegador.</p>
+        <p id="dadosBloqueio"></p>
+      </section>
+
+      <section id="inicio" class="card">
+        <h2>Identificação obrigatória</h2>
+        <p>Preencha seus dados antes de iniciar. A atividade gera uma pontuação e um código final para envio no Classroom.</p>
+        <label>Nome completo</label>
+        <input id="nome" placeholder="Digite seu nome completo" />
+        <label>Escola</label>
+        <input id="escola" placeholder="Digite o nome da escola" />
+        <label>Turma</label>
+        <input id="turma" placeholder="Ex.: 1ª Série" />
+        <button class="btn success" onclick="iniciar()">Iniciar Missão</button>
+        <p class="small">Atenção: as questões são embaralhadas. Nem todos receberão exatamente a mesma sequência.</p>
+      </section>
+
+      <section id="quiz" class="card hidden">
+        <h2 id="faseTitulo"></h2>
+        <p class="question-count" id="contador"></p>
+        <h3 id="pergunta"></h3>
+        <div id="opcoes" class="options"></div>
+        <div id="feedback" class="feedback"></div>
+        <button id="confirmarBtn" class="btn" onclick="confirmar()">Confirmar resposta</button>
+        <button id="proximaBtn" class="btn success hidden" onclick="proxima()">Próxima fase</button>
+        <div class="scorebar"><div id="scorefill" class="scorefill"></div></div>
+        <p><strong>Pontuação:</strong> <span id="pontuacao">0</span>/20</p>
+      </section>
+
+      <section id="componentes" class="card hidden">
+        <h2>Fase Final – Salve o Sistema da Biblioteca</h2>
+        <p>O sistema está quebrado. Organize corretamente os componentes para que a pesquisa de livros funcione.</p>
+        <p><strong>Cenário:</strong> quando o aluno pesquisa um livro, a solicitação deve passar pela Interface Web, depois pelo Servidor e, por fim, chegar ao Banco de Dados.</p>
+        <label>Posição 1</label>
+        <select id="pos1">
+          <option value="">Selecione</option>
+          <option>Interface Web</option>
+          <option>Servidor</option>
+          <option>Banco de Dados</option>
+        </select>
+        <label>Posição 2</label>
+        <select id="pos2">
+          <option value="">Selecione</option>
+          <option>Interface Web</option>
+          <option>Servidor</option>
+          <option>Banco de Dados</option>
+        </select>
+        <label>Posição 3</label>
+        <select id="pos3">
+          <option value="">Selecione</option>
+          <option>Interface Web</option>
+          <option>Servidor</option>
+          <option>Banco de Dados</option>
+        </select>
+        <button class="btn" onclick="verificarComponentes()">Verificar Sistema</button>
+        <div id="feedbackComp" class="feedback"></div>
+        <div id="fluxoCorreto" class="flow hidden">
+          👨‍🎓 Aluno<br>↓<br>🌐 Interface Web<br>↓<br>⚙️ Servidor<br>↓<br>🗄️ Banco de Dados
+        </div>
+      </section>
+
+      <section id="final" class="card final hidden">
+        <h2>🎉 Missão concluída</h2>
+        <p><strong>Nome:</strong> <span id="finalNome"></span></p>
+        <p><strong>Escola:</strong> <span id="finalEscola"></span></p>
+        <p><strong>Turma:</strong> <span id="finalTurma"></span></p>
+        <p><strong>Pontuação final:</strong></p>
+        <div class="code"><span id="finalScore"></span>/20</div>
+        <p><strong>Código de conclusão:</strong></p>
+        <div class="code" id="codigoFinal"></div>
+        <p class="alert">Tire print desta tela e envie no Google Classroom.</p>
+        <button class="btn secondary no-print" onclick="window.print()">Imprimir / Salvar em PDF</button>
+      </section>
+    </main>
+  </div>
+
+<script>
+const storageKey = 'missaoUMLBibliotecaConcluida_v3';
+let aluno = {};
+let pontuacao = 0;
+let etapaAtual = 0;
+let questoes = [];
+let selecionada = null;
+let respondeu = false;
+
+const bancoQuestoes = [
+  {
+    fase: 'Fase 1 – Atores e Casos de Uso',
+    pergunta: 'Qual opção representa melhor um ATOR em um sistema de biblioteca?',
+    opcoes: ['Aluno', 'Tabela Livro', 'Data de empréstimo', 'Código do livro'],
+    resposta: 'Aluno'
+  },
+  {
+    fase: 'Fase 1 – Atores e Casos de Uso',
+    pergunta: 'Qual ação é um caso de uso correto para o aluno?',
+    opcoes: ['Consultar livro', 'Alterar banco de dados manualmente', 'Apagar o servidor', 'Criar linguagem UML'],
+    resposta: 'Consultar livro'
+  },
+  {
+    fase: 'Fase 1 – Atores e Casos de Uso',
+    pergunta: 'Qual conjunto está mais adequado para um Diagrama de Caso de Uso?',
+    opcoes: ['Aluno, Bibliotecário, Emprestar Livro', 'Livro, Autor, Código', 'Servidor, API, Banco', 'Aberto, Fechado, Trancado'],
+    resposta: 'Aluno, Bibliotecário, Emprestar Livro'
+  },
+  {
+    fase: 'Fase 2 – Diagrama de Atividade',
+    pergunta: 'Qual é a melhor ordem para o empréstimo de um livro?',
+    opcoes: [
+      'Procurar livro → Verificar disponibilidade → Registrar empréstimo → Confirmar',
+      'Confirmar → Procurar livro → Registrar empréstimo → Verificar disponibilidade',
+      'Registrar empréstimo → Confirmar → Procurar livro → Verificar disponibilidade',
+      'Verificar disponibilidade → Confirmar → Procurar livro → Registrar empréstimo'
+    ],
+    resposta: 'Procurar livro → Verificar disponibilidade → Registrar empréstimo → Confirmar'
+  },
+  {
+    fase: 'Fase 2 – Diagrama de Atividade',
+    pergunta: 'Em um Diagrama de Atividade, o losango normalmente representa:',
+    opcoes: ['Decisão', 'Banco de dados', 'Classe', 'Ator externo'],
+    resposta: 'Decisão'
+  },
+  {
+    fase: 'Fase 2 – Diagrama de Atividade',
+    pergunta: 'Se o livro não estiver disponível, qual fluxo faz mais sentido?',
+    opcoes: ['Exibir mensagem de indisponibilidade', 'Registrar empréstimo mesmo assim', 'Apagar cadastro do aluno', 'Finalizar compra online'],
+    resposta: 'Exibir mensagem de indisponibilidade'
+  },
+  {
+    fase: 'Fase 3 – Máquina de Estados',
+    pergunta: 'Qual sequência representa melhor o ciclo de um livro?',
+    opcoes: [
+      'Disponível → Emprestado → Atrasado → Devolvido → Disponível',
+      'Atrasado → Disponível → Emprestado → Banco de Dados',
+      'Aluno → Servidor → Livro → Interface',
+      'Cadastrar → Login → Senha → Sair'
+    ],
+    resposta: 'Disponível → Emprestado → Atrasado → Devolvido → Disponível'
+  },
+  {
+    fase: 'Fase 3 – Máquina de Estados',
+    pergunta: 'No Diagrama de Máquina de Estado, o foco principal é:',
+    opcoes: ['Os estados e transições de um objeto', 'A aparência da tela', 'A senha do usuário', 'O valor da mensalidade'],
+    resposta: 'Os estados e transições de um objeto'
+  },
+  {
+    fase: 'Fase 3 – Máquina de Estados',
+    pergunta: 'Quando um livro é entregue pelo aluno, ele muda de:',
+    opcoes: ['Emprestado para Devolvido', 'Banco de Dados para Servidor', 'Aluno para Bibliotecário', 'Classe para Objeto'],
+    resposta: 'Emprestado para Devolvido'
+  }
+];
+
+function embaralhar(array) {
+  return array.map(v => ({v, r: Math.random()})).sort((a,b)=>a.r-b.r).map(x=>x.v);
+}
+
+function iniciar() {
+  const nome = document.getElementById('nome').value.trim();
+  const escola = document.getElementById('escola').value.trim();
+  const turma = document.getElementById('turma').value.trim();
+  if (!nome || !escola || !turma) {
+    alert('Preencha nome, escola e turma para iniciar.');
+    return;
+  }
+  aluno = { nome, escola, turma };
+  questoes = embaralhar(bancoQuestoes).slice(0, 6).map(q => ({...q, opcoes: embaralhar(q.opcoes)}));
+  document.getElementById('inicio').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+  mostrarQuestao();
+}
+
+function mostrarQuestao() {
+  respondeu = false;
+  selecionada = null;
+  const q = questoes[etapaAtual];
+  document.getElementById('faseTitulo').textContent = q.fase;
+  document.getElementById('contador').textContent = `Questão ${etapaAtual + 1} de ${questoes.length}`;
+  document.getElementById('pergunta').textContent = q.pergunta;
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('confirmarBtn').classList.remove('hidden');
+  document.getElementById('proximaBtn').classList.add('hidden');
+
+  const opcoesDiv = document.getElementById('opcoes');
+  opcoesDiv.innerHTML = '';
+  q.opcoes.forEach(op => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.textContent = op;
+    div.onclick = () => selecionar(div, op);
+    opcoesDiv.appendChild(div);
+  });
+}
+
+function selecionar(elemento, valor) {
+  if (respondeu) return;
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  elemento.classList.add('selected');
+  selecionada = valor;
+}
+
+function confirmar() {
+  if (!selecionada) {
+    alert('Selecione uma resposta.');
+    return;
+  }
+  respondeu = true;
+  const q = questoes[etapaAtual];
+  const feedback = document.getElementById('feedback');
+  document.querySelectorAll('.option').forEach(o => {
+    if (o.textContent === q.resposta) o.classList.add('correct');
+    else if (o.textContent === selecionada) o.classList.add('wrong');
+  });
+  if (selecionada === q.resposta) {
+    pontuacao += 2;
+    feedback.className = 'feedback ok';
+    feedback.textContent = 'Correto. Você aplicou bem o conceito.';
+  } else {
+    feedback.className = 'feedback bad';
+    feedback.textContent = `Incorreto. Resposta correta: ${q.resposta}`;
+  }
+  atualizarPontuacao();
+  document.getElementById('confirmarBtn').classList.add('hidden');
+  document.getElementById('proximaBtn').classList.remove('hidden');
+}
+
+function proxima() {
+  etapaAtual++;
+  if (etapaAtual < questoes.length) mostrarQuestao();
+  else {
+    document.getElementById('quiz').classList.add('hidden');
+    document.getElementById('componentes').classList.remove('hidden');
+  }
+}
+
+function verificarComponentes() {
+  const p1 = document.getElementById('pos1').value;
+  const p2 = document.getElementById('pos2').value;
+  const p3 = document.getElementById('pos3').value;
+  const fb = document.getElementById('feedbackComp');
+  if (!p1 || !p2 || !p3) {
+    alert('Selecione as três posições.');
+    return;
+  }
+  const repetidos = new Set([p1,p2,p3]).size !== 3;
+  if (repetidos) {
+    fb.className = 'feedback bad';
+    fb.textContent = 'Erro: você repetiu componentes. Cada posição deve ter um componente diferente.';
+    return;
+  }
+  if (p1 === 'Interface Web' && p2 === 'Servidor' && p3 === 'Banco de Dados') {
+    pontuacao += 8;
+    atualizarPontuacao();
+    fb.className = 'feedback ok';
+    fb.textContent = 'Sistema restaurado. A arquitetura está correta.';
+    document.getElementById('fluxoCorreto').classList.remove('hidden');
+    setTimeout(finalizar, 900);
+  } else {
+    fb.className = 'feedback bad';
+    fb.textContent = 'Erro de arquitetura. Revise: quem recebe o usuário? quem processa? quem guarda os dados?';
+  }
+}
+
+function atualizarPontuacao() {
+  document.getElementById('pontuacao').textContent = pontuacao;
+  document.getElementById('scorefill').style.width = Math.min(100, (pontuacao / 20) * 100) + '%';
+}
+
+function gerarCodigo() {
+  const base = (aluno.nome.substring(0,3) + aluno.turma.substring(0,2)).replace(/[^a-zA-Z0-9]/g,'').toUpperCase();
+  const num = Math.floor(1000 + Math.random() * 9000);
+  return `UML-${base}-${num}`;
+}
+
+function finalizar() {
+  const codigo = gerarCodigo();
+  const registro = { ...aluno, pontuacao, codigo, data: new Date().toLocaleString('pt-BR') };
+  localStorage.setItem(storageKey, JSON.stringify(registro));
+  document.getElementById('componentes').classList.add('hidden');
+  document.getElementById('final').classList.remove('hidden');
+  document.getElementById('finalNome').textContent = aluno.nome;
+  document.getElementById('finalEscola').textContent = aluno.escola;
+  document.getElementById('finalTurma').textContent = aluno.turma;
+  document.getElementById('finalScore').textContent = pontuacao;
+  document.getElementById('codigoFinal').textContent = codigo;
+}
+
+(function verificarBloqueio(){
+  const salvo = localStorage.getItem(storageKey);
+  if (salvo) {
+    try {
+      const r = JSON.parse(salvo);
+      document.getElementById('inicio').classList.add('hidden');
+      document.getElementById('bloqueio').classList.remove('hidden');
+      document.getElementById('dadosBloqueio').innerHTML = `<strong>Nome:</strong> ${r.nome}<br><strong>Pontuação:</strong> ${r.pontuacao}/20<br><strong>Código:</strong> ${r.codigo}<br><strong>Data:</strong> ${r.data}`;
+    } catch(e) {}
+  }
+})();
+</script>
+</body>
+</html>
